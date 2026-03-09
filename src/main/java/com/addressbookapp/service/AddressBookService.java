@@ -10,14 +10,34 @@ import org.springframework.stereotype.Service;
 @Service
 public class AddressBookService {
 
-    private final List<Contact> contacts = new ArrayList<>();
-
+    private final List<Contact> contactList = new ArrayList<>();
+    
+    
+    public List<Contact> getContactList() {
+        return Collections.unmodifiableList(contactList);
+    }
+    
+    
+    
     public Contact addContact(Contact contact) {
-        contacts.add(contact);
+        contactList.add(contact);
         return contact;
     }
+    
+    public boolean editContact(String firstName, Contact updatedContact) {
 
-    public List<Contact> getAllContacts() {
-        return Collections.unmodifiableList(contacts);
+        for (Contact contact : contactList) {
+
+            if (contact.getFirstName().equalsIgnoreCase(firstName)) {
+                contact.setAddress(updatedContact.getAddress());
+                contact.setCity(updatedContact.getCity());
+                contact.setState(updatedContact.getState());
+                contact.setZip(updatedContact.getZip());
+                contact.setPhoneNumber(updatedContact.getPhoneNumber());
+                contact.setEmail(updatedContact.getEmail());
+                return true;
+            }
+        }
+        return false;
     }
 }
