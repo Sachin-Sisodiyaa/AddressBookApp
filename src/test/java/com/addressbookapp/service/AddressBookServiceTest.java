@@ -21,8 +21,8 @@ class AddressBookServiceTest {
 
     @Test
     void givenContactDetails_whenCreated_shouldHaveCorrectValues() {
-        Contact contact = new Contact("Sachin", "Sisodiya", "Street 1", "Indore", "MP", "452001", "9999999999", "sachin@gmail.com");
-        assertEquals("Sachin", contact.getFirstName());
+        Contact contact = new Contact("Rudresh", "Sharma", "Street 1", "Indore", "MP", "452001", "9999999999", "rudresh@gmail.com");
+        assertEquals("Rudresh", contact.getFirstName());
         assertEquals("Indore", contact.getCity());
         assertEquals("MP", contact.getState());
     }
@@ -99,10 +99,14 @@ class AddressBookServiceTest {
         List<Contact> stateResult = service.searchByState("Delhi");
         Map<String, List<Contact>> groupedCity = service.getPersonsGroupedByCity();
         Map<String, List<Contact>> groupedState = service.getPersonsGroupedByState();
+        Map<String, Long> cityCount = service.getPersonCountByCity();
+        Map<String, Long> stateCount = service.getPersonCountByState();
 
         assertEquals(2, cityResult.size());
         assertEquals(2, stateResult.size());
         assertEquals(2, groupedCity.get("Delhi").size());
         assertEquals(2, groupedState.get("Delhi").size());
+        assertEquals(2L, cityCount.get("Delhi"));
+        assertEquals(2L, stateCount.get("Delhi"));
     }
 }
