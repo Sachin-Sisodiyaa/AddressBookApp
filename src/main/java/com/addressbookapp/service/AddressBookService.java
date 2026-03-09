@@ -40,4 +40,12 @@ public class AddressBookService {
         }
         return false;
     }
+    
+    
+    
+    public boolean deleteContact(String firstName) {
+
+        return contactList.removeIf(contact ->
+                contact.getFirstName().equalsIgnoreCase(firstName));
+    }
 }
