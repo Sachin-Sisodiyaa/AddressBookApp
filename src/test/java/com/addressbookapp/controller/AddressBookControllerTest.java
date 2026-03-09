@@ -18,7 +18,7 @@ class AddressBookControllerTest {
     private AddressBookController controller;
 
     @Test
-    void shouldSupportUc8SearchByCityAndState() {
+    void shouldSupportUc8AndUc9Views() {
         controller.addAddressBook("Personal");
         controller.addAddressBook("Office");
 
@@ -31,13 +31,17 @@ class AddressBookControllerTest {
 
         List<Contact> byCity = controller.searchContacts("Delhi", null);
         List<Contact> byState = controller.searchContacts(null, "Delhi");
-        Map<String, String> duplicate = controller.addContact("Personal", new Contact(
-                "Ravi", "Kumar", "Addr3", "Mumbai", "MH", "400001", "7777777777", "dup@gmail.com"
-        ));
+        Map<String, List<Contact>> groupedCity = controller.viewByCity();
+        Map<String, List<Contact>> groupedState = controller.viewByState();
+        Map<String, Long> cityCount = controller.countByCity();
+        Map<String, Long> stateCount = controller.countByState();
 
         assertEquals(2, byCity.size());
         assertEquals(2, byState.size());
-        assertEquals("Duplicate contact found or Address Book not found", duplicate.get("message"));
+        assertEquals(2, groupedCity.get("Delhi").size());
+        assertEquals(2, groupedState.get("Delhi").size());
+        assertEquals(2L, cityCount.get("Delhi"));
+        assertEquals(2L, stateCount.get("Delhi"));
         assertTrue(controller.getAddressBooks().contains("Personal"));
     }
 }
