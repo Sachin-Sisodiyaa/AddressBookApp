@@ -1,11 +1,11 @@
 package com.addressbookapp.service;
 
-import java.util.List;
-
-import com.addressbookapp.model.Contact;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
+import com.addressbookapp.model.Contact;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AddressBookServiceTest {
@@ -215,4 +215,33 @@ class AddressBookServiceTest {
         assertFalse(addedAgain);
     }
     
+    
+    
+    /* ==================================
+     * 			UC 7
+     *	====================================
+     */
+    
+    @Test
+    void givenDuplicateContact_whenAdded_shouldNotBeAdded() {
+
+        Contact contact1 = new Contact(
+                "Ravi", "Kumar", "Addr",
+                "City", "State", "123456",
+                "9999999999", "ravi@gmail.com"
+        );
+
+        Contact contact2 = new Contact(
+                "Ravi", "Kumar", "Addr2",
+                "City2", "State2", "654321",
+                "8888888888", "ravi2@gmail.com"
+        );
+
+        service.addContact("Default", contact1);
+        boolean added = service.addContact("Default", contact2);
+
+        assertFalse(added);
+        assertEquals(1, service.getContacts("Default").size());
+    }
+
 }
