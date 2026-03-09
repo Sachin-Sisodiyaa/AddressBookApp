@@ -35,4 +35,27 @@ class AddressBookServiceTest {
         assertEquals("Bhopal", contact.getCity());
         assertEquals("MP", contact.getState());
     }
+    
+ // ---------------- UC2 ----------------
+    
+    @Test
+    void testAddContact() {
+
+        Contact contact = new Contact(
+                "Aman",
+                "Verma",
+                "XYZ Street",
+                "Bhopal",
+                "MP",
+                "462001",
+                "8888888888",
+                "aman@gmail.com"
+        );
+
+        addressBookService.addContact(contact);
+
+        assertEquals(1, addressBookService.getAllContacts().size());
+        assertEquals("Aman", addressBookService.getAllContacts().get(0).getFirstName());
+    }
+
 }
