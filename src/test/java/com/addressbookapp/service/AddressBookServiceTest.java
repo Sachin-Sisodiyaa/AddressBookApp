@@ -3,8 +3,9 @@ package com.addressbookapp.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.addressbookapp.model.Contact;
+import java.util.List;
 
+import com.addressbookapp.model.Contact;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AddressBookServiceTest {
@@ -82,14 +83,9 @@ class AddressBookServiceTest {
         addressBookService.addContact(contact);
 
         Contact updatedData = new Contact(
-                "Ravi",
-                "Kumar",
-                "New Address",
-                "Mumbai",
-                "Maharashtra",
-                "400001",
-                "8888888888",
-                "newravi@gmail.com"
+                "Ravi", "Kumar", "New Address",
+                "Mumbai", "Maharashtra", "400001",
+                "8888888888", "newravi@gmail.com"
         );
 
         boolean edited = addressBookService.editContact("Ravi", updatedData);
@@ -124,14 +120,9 @@ class AddressBookServiceTest {
         addressBookService.addContact(contact);
 
         Contact updatedData = new Contact(
-                "Test",
-                "User",
-                "Address 2",
-                "City 2",
-                "State 2",
-                "654321",
-                "2222222222",
-                "test2@gmail.com"
+                "Test", "User", "Address 2",
+                "City 2", "State 2", "654321",
+                "2222222222", "test2@gmail.com"
         );
 
         boolean edited = addressBookService.editContact("Unknown", updatedData);
@@ -175,4 +166,34 @@ class AddressBookServiceTest {
 
         assertFalse(deleted);
     }
+    
+    
+    
+    // =======================================
+    // 				UC-5
+    // =========== ============================
+    
+    @Test
+    void givenMultipleContacts_whenAdded_shouldStoreAll() {
+
+        Contact contact1 = new Contact(
+                "Ravi", "Kumar", "Addr1",
+                "Delhi", "Delhi", "110001",
+                "9999999999", "ravi@gmail.com"
+        );
+
+        Contact contact2 = new Contact(
+                "Aman", "Verma", "Addr2",
+                "Indore", "MP", "452001",
+                "8888888888", "aman@gmail.com"
+        );
+
+        addressBookService.addContacts(List.of(contact1, contact2));
+
+        assertEquals(2, addressBookService.getContactList().size());
+    }
+    
+    
+    
+    
 }
