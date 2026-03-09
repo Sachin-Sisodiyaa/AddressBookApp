@@ -1,20 +1,21 @@
 package com.addressbookapp.service;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 
 import com.addressbookapp.model.Contact;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class AddressBookServiceTest {
 
-    private AddressBookService addressBookService;
+    private AddressBookService service;
 
     @BeforeEach
     void setUp() {
-        addressBookService = new AddressBookService();
+        service = new AddressBookService();
+        service.addAddressBook("Default");
     }
 
     // =========================
@@ -56,11 +57,11 @@ class AddressBookServiceTest {
                 "aman@gmail.com"
         );
 
-        addressBookService.addContact(contact);
+        service.addContact("Default", contact);
 
-        assertEquals(1, addressBookService.getContactList().size());
+        assertEquals(1, service.getContacts("Default").size());
         assertEquals("Aman",
-                addressBookService.getContactList().get(0).getFirstName());
+                service.getContacts("Default").get(0).getFirstName());
     }
 
     // =========================
@@ -80,16 +81,14 @@ class AddressBookServiceTest {
                 "ravi@gmail.com"
         );
 
-        addressBookService.addContact(contact);
-
-        Contact updatedData = new Contact(
+        service.addContact("Default", contact);
+        Contact updated = new Contact(
                 "Ravi", "Kumar", "New Address",
                 "Mumbai", "Maharashtra", "400001",
                 "8888888888", "newravi@gmail.com"
         );
-
-        boolean edited = addressBookService.editContact("Ravi", updatedData);
-        Contact updatedContact = addressBookService.getContactList().get(0);
+        boolean edited = service.editContact("Default", "Ravi", updated);
+        Contact updatedContact = service.getContacts("Default").get(0);
 
         assertTrue(edited);
         assertEquals("New Address", updatedContact.getAddress());
@@ -117,21 +116,19 @@ class AddressBookServiceTest {
                 "test@gmail.com"
         );
 
-        addressBookService.addContact(contact);
-
-        Contact updatedData = new Contact(
-                "Test", "User", "Address 2",
-                "City 2", "State 2", "654321",
+        service.addContact("Default", contact);
+        Contact updated = new Contact(
+                "Test", "User", "Address2",
+                "City2", "State2", "654321",
                 "2222222222", "test2@gmail.com"
         );
-
-        boolean edited = addressBookService.editContact("Unknown", updatedData);
+        boolean edited = service.editContact("Default", "Unknown", updated);
 
         // List size should remain 1
         assertFalse(edited);
-        assertEquals(1, addressBookService.getContactList().size());
+        assertEquals(1, service.getContacts("Default").size());
         assertEquals("Test",
-                addressBookService.getContactList().get(0).getFirstName());
+                service.getContacts("Default").get(0).getFirstName());
     }
     
     
@@ -151,18 +148,18 @@ class AddressBookServiceTest {
                 "ravi@gmail.com"
         );
 
-        addressBookService.addContact(contact);
+        service.addContact("Default", contact);
 
-        boolean deleted = addressBookService.deleteContact("Ravi");
+        boolean deleted = service.deleteContact("Default", "Ravi");
 
         assertTrue(deleted);
-        assertEquals(0, addressBookService.getContactList().size());
+        assertEquals(0, service.getContacts("Default").size());
     }
 
     @Test
     void givenNonExistingContact_whenDeleteAttempted_shouldReturnFalse() {
 
-        boolean deleted = addressBookService.deleteContact("Unknown");
+        boolean deleted = service.deleteContact("Default", "Unknown");
 
         assertFalse(deleted);
     }
@@ -188,12 +185,34 @@ class AddressBookServiceTest {
                 "8888888888", "aman@gmail.com"
         );
 
-        addressBookService.addContacts(List.of(contact1, contact2));
+        service.addContacts("Default", List.of(contact1, contact2));
 
-        assertEquals(2, addressBookService.getContactList().size());
+        assertEquals(2, service.getContacts("Default").size());
     }
     
     
+    /* =====================================
+     * 			UC - 6
+     * ====================================
+     */
+    		
     
+    @Test
+    void givenUniqueName_whenAddressBookAdded_shouldStoreInMap() {
+
+        boolean added = service.addAddressBook("Personal");
+
+        assertTrue(added);
+        assertTrue(service.getAddressBookNames().contains("Personal"));
+    }
+
+    @Test
+    void givenDuplicateName_whenAdded_shouldReturnFalse() {
+
+        service.addAddressBook("Office");
+        boolean addedAgain = service.addAddressBook("Office");
+
+        assertFalse(addedAgain);
+    }
     
 }
