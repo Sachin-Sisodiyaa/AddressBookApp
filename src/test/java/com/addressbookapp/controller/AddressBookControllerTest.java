@@ -1,7 +1,6 @@
 package com.addressbookapp.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
@@ -18,9 +17,9 @@ class AddressBookControllerTest {
     private AddressBookController controller;
 
     @Test
-    void shouldAddAndEditContact() {
-        Contact created = controller.addContact(new Contact(
-                "Raj",
+    void shouldAddEditAndDeleteContact() {
+        controller.addContact(new Contact(
+                "Aman",
                 "Verma",
                 "Street 2",
                 "Bhopal",
@@ -30,8 +29,8 @@ class AddressBookControllerTest {
                 "aman@gmail.com"
         ));
 
-        Map<String, String> response = controller.editContact("Aman", new Contact(
-                "Raj",
+        Map<String, String> editResponse = controller.editContact("Aman", new Contact(
+                "Aman",
                 "Verma",
                 "New Street",
                 "Indore",
@@ -40,10 +39,10 @@ class AddressBookControllerTest {
                 "7777777777",
                 "newaman@gmail.com"
         ));
+        Map<String, String> deleteResponse = controller.deleteContact("Aman");
 
-        assertNotNull(created);
-        assertEquals("Contact updated successfully", response.get("message"));
-        assertTrue(controller.getAllContacts().stream()
-                .anyMatch(c -> "Indore".equals(c.getCity())));
+        assertEquals("Contact updated successfully", editResponse.get("message"));
+        assertEquals("Contact deleted successfully", deleteResponse.get("message"));
+        assertTrue(controller.getAllContacts().isEmpty());
     }
 }
