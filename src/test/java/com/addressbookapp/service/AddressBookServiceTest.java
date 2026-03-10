@@ -23,9 +23,9 @@ class AddressBookServiceTest {
 
     @Test
     void givenContactDetails_whenCreated_shouldHaveCorrectValues() {
-        Contact contact = new Contact("Rudresh", "Sharma", "Street 1", "Indore", "MP", "452001", "9999999999", "rudresh@gmail.com");
-        assertEquals("Rudresh", contact.getFirstName());
-        assertEquals("Indore", contact.getCity());
+        Contact contact = new Contact("Sachin", "Sisodiya", "Street 1", "Bhopal", "MP", "452001", "9999999999", "sachin@gmail.com");
+        assertEquals("Sachin", contact.getFirstName());
+        assertEquals("Bhopal", contact.getCity());
         assertEquals("MP", contact.getState());
     }
 
@@ -163,6 +163,26 @@ class AddressBookServiceTest {
             assertEquals(2, addedCount);
             assertEquals(2, service.getContacts("Imported").size());
             assertEquals("Street 1, Sector A", service.getContacts("Imported").get(0).getAddress());
+        } finally {
+            Files.deleteIfExists(tempFile);
+        }
+    }
+
+    @Test
+    void givenAddressBook_whenWrittenAndReadViaJsonIo_shouldPersistContacts() throws Exception {
+        service.addContact("Default", new Contact("Aman", "Verma", "Street 1, Sector A", "Indore", "MP", "452001", "9000000001", "aman@gmail.com"));
+        service.addContact("Default", new Contact("Ravi", "Kumar", "Street 2", "Delhi", "Delhi", "110001", "9000000002", "ravi@gmail.com"));
+        service.addAddressBook("ImportedJson");
+
+        Path tempFile = Files.createTempFile("addressbook-uc15-", ".json");
+        try {
+            boolean written = service.writeContactsToJsonFile("Default", tempFile.toString());
+            int addedCount = service.readContactsFromJsonFile("ImportedJson", tempFile.toString());
+
+            assertTrue(written);
+            assertEquals(2, addedCount);
+            assertEquals(2, service.getContacts("ImportedJson").size());
+            assertEquals("Street 1, Sector A", service.getContacts("ImportedJson").get(0).getAddress());
         } finally {
             Files.deleteIfExists(tempFile);
         }
