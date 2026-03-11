@@ -23,9 +23,9 @@ class AddressBookServiceTest {
 
     @Test
     void givenContactDetails_whenCreated_shouldHaveCorrectValues() {
-        Contact contact = new Contact("Sachin", "Sisodiya", "Street 1", "Bhopal", "MP", "452001", "9999999999", "sachin@gmail.com");
-        assertEquals("Sachin", contact.getFirstName());
-        assertEquals("Bhopal", contact.getCity());
+        Contact contact = new Contact("Rudresh", "Sharma", "Street 1", "Indore", "MP", "452001", "9999999999", "rudresh@gmail.com");
+        assertEquals("Rudresh", contact.getFirstName());
+        assertEquals("Indore", contact.getCity());
         assertEquals("MP", contact.getState());
     }
 
