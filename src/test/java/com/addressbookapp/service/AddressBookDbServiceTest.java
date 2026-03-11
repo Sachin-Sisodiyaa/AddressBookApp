@@ -34,14 +34,29 @@ class AddressBookDbServiceTest {
     @Test
     void givenDbEntries_whenRetrieved_shouldReturnAllContacts() {
         dbService.saveAddressBookWithContacts("PersonalDb", List.of(
-                new Contact("Sachin", "Sisodiya", "Street 1", "Indore", "MP", "452001", "9000000001", "rudresh@gmail.com"),
+                new Contact("Rudresh", "Sharma", "Street 1", "Indore", "MP", "452001", "9000000001", "rudresh@gmail.com"),
                 new Contact("Aman", "Verma", "Street 2", "Bhopal", "MP", "462001", "9000000002", "aman@gmail.com")
         ));
 
         List<Contact> contacts = dbService.retrieveAllEntriesFromDb();
 
         assertEquals(2, contacts.size());
-        assertTrue(contacts.stream().anyMatch(contact -> "Sachin".equals(contact.getFirstName())));
+        assertTrue(contacts.stream().anyMatch(contact -> "Rudresh".equals(contact.getFirstName())));
         assertTrue(contacts.stream().anyMatch(contact -> "Aman".equals(contact.getFirstName())));
+    }
+
+    @Test
+    void givenPersonContact_whenUpdated_shouldSyncWithDb() {
+        dbService.saveAddressBookWithContacts("SyncDb", List.of(
+                new Contact("Rudresh", "Sharma", "Old Address", "Indore", "MP", "452001", "9000000001", "old@mail.com")
+        ));
+
+        Contact updated = new Contact("Rudresh", "Sharma", "New Address", "Pune", "MH", "411001", "9000000999", "new@mail.com");
+        boolean updatedInDb = dbService.updateContactInDb("SyncDb", "Rudresh", updated);
+        Contact fromDb = dbService.getContactFromDb("SyncDb", "Rudresh");
+
+        assertTrue(updatedInDb);
+        assertEquals(updated, fromDb);
+        assertTrue(dbService.isMemoryInSyncWithDb("SyncDb", "Rudresh", updated));
     }
 }
