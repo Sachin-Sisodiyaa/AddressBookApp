@@ -1,4 +1,3 @@
-
 package com.addressbookapp.entity;
 
 import jakarta.persistence.Column;
