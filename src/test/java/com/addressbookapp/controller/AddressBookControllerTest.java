@@ -1,3 +1,4 @@
+
 package com.addressbookapp.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -118,14 +119,14 @@ class AddressBookControllerTest {
     @Test
     void shouldSupportUc16RetrieveAllEntriesFromDb() {
         dbService.saveAddressBookWithContacts("DbBook", List.of(
-                new Contact("Sachin", "Sisodiya", "DB Street 1", "Indore", "MP", "452001", "9000000001", "sachin@gmail.com"),
+                new Contact("Rudresh", "Sharma", "DB Street 1", "Indore", "MP", "452001", "9000000001", "rudresh@gmail.com"),
                 new Contact("Aman", "Verma", "DB Street 2", "Bhopal", "MP", "462001", "9000000002", "aman@gmail.com")
         ));
 
         List<Contact> dbContacts = controller.getAllEntriesFromDatabase();
 
         assertTrue(dbContacts.size() >= 2);
-        assertTrue(dbContacts.stream().anyMatch(contact -> "Sachin".equals(contact.getFirstName())));
+        assertTrue(dbContacts.stream().anyMatch(contact -> "Rudresh".equals(contact.getFirstName())));
         assertTrue(dbContacts.stream().anyMatch(contact -> "Aman".equals(contact.getFirstName())));
     }
 
@@ -133,18 +134,18 @@ class AddressBookControllerTest {
     void shouldSupportUc17UpdateAndSyncMemoryWithDb() {
         controller.addAddressBook("SyncBookUc17");
         controller.addContact("SyncBookUc17", new Contact(
-                "Sachin", "Sisodiya", "Old Address", "Indore", "MP", "452001", "9000000001", "old@mail.com"
+                "Rudresh", "Sharma", "Old Address", "Indore", "MP", "452001", "9000000001", "old@mail.com"
         ));
         dbService.saveAddressBookWithContacts("SyncBookUc17", List.of(
-                new Contact("Sachin", "Sisodiya", "Old Address", "Indore", "MP", "452001", "9000000001", "old@mail.com")
+                new Contact("Rudresh", "Sharma", "Old Address", "Indore", "MP", "452001", "9000000001", "old@mail.com")
         ));
 
         Contact updatedContact = new Contact(
-                "Sachin", "Sisodiya", "New Address", "Pune", "MH", "411001", "9000000999", "new@mail.com"
+                "Rudresh", "Sharma", "New Address", "Pune", "MH", "411001", "9000000999", "new@mail.com"
         );
 
-        Map<String, String> response = controller.updateContactAndSyncWithDb("SyncBookUc17", "Sachin", updatedContact);
-        Contact dbContact = controller.getContactFromDatabase("SyncBookUc17", "Sachin");
+        Map<String, String> response = controller.updateContactAndSyncWithDb("SyncBookUc17", "Rudresh", updatedContact);
+        Contact dbContact = controller.getContactFromDatabase("SyncBookUc17", "Rudresh");
 
         assertEquals("Contact updated and memory is in sync with DB", response.get("message"));
         assertEquals(updatedContact, dbContact);
@@ -153,7 +154,7 @@ class AddressBookControllerTest {
     @Test
     void shouldSupportUc18RetrieveContactsByDateRange() {
         dbService.saveAddressBookWithContacts("DateBookUc18", List.of(
-                new Contact("Sachin", "Sisodiya", "Street 1", "Indore", "MP", "452001", "9000000001", "sachin@gmail.com"),
+                new Contact("Rudresh", "Sharma", "Street 1", "Indore", "MP", "452001", "9000000001", "rudresh@gmail.com"),
                 new Contact("Aman", "Verma", "Street 2", "Bhopal", "MP", "462001", "9000000002", "aman@gmail.com")
         ));
 
@@ -173,7 +174,7 @@ class AddressBookControllerTest {
         Map<String, Long> beforeStateCounts = controller.countByStateFromDatabase();
 
         dbService.saveAddressBookWithContacts("CountBookUc19", List.of(
-                new Contact("Sachin", "Sisodiya", "Street 1", "Indore", "MP", "452001", "9000000001", "sachin@gmail.com"),
+                new Contact("Rudresh", "Sharma", "Street 1", "Indore", "MP", "452001", "9000000001", "rudresh@gmail.com"),
                 new Contact("Aman", "Verma", "Street 2", "Indore", "MP", "452002", "9000000002", "aman@gmail.com"),
                 new Contact("Ravi", "Kumar", "Street 3", "Delhi", "Delhi", "110001", "9000000003", "ravi@gmail.com")
         ));
@@ -185,5 +186,18 @@ class AddressBookControllerTest {
         assertEquals(beforeCityCounts.getOrDefault("Delhi", 0L) + 1L, cityCounts.get("Delhi"));
         assertEquals(beforeStateCounts.getOrDefault("MP", 0L) + 2L, stateCounts.get("MP"));
         assertEquals(beforeStateCounts.getOrDefault("Delhi", 0L) + 1L, stateCounts.get("Delhi"));
+    }
+
+    @Test
+    void shouldSupportUc20AddContactToDatabaseWithTransaction() {
+        Contact contact = new Contact(
+                "Rudresh", "Sharma", "Street 1", "Indore", "MP", "452001", "9000000001", "rudresh@gmail.com"
+        );
+
+        Map<String, String> response = controller.addContactToDatabase("TransactionalBookUc20", contact);
+        Contact dbContact = controller.getContactFromDatabase("TransactionalBookUc20", "Rudresh");
+
+        assertEquals("Contact added to database successfully", response.get("message"));
+        assertEquals(contact, dbContact);
     }
 }
